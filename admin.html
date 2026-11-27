@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet"><title>الإدارة - Vexy store</title><link rel="stylesheet" href="style.css"></head>
+<body data-page="admin">
+<header><a class="logo" href="index.html">Vexy <span>store</span><div class="small" style="font-size:12px;font-weight:700;margin-top:2px">💳 الدفع عبر انستا باي فقط</div></a><div><a class="adminbtn" id="userBtn" href="login.html">👤 تسجيل الدخول</a> <a class="cartbtn" href="cart.html">🛒 السلة (<b id="cartCount">0</b>)</a> <a class="adminbtn" id="adminBtn" style="display:none" href="admin.html">⚙️ الإدارة</a></div></header>
+<a class="backlink" href="index.html">← الرئيسية</a>
+<section class="section" id="adminDenied" style="display:none"><div class="pagebox"><h2>غير مصرّح</h2><p>الصفحة دي للإدارة بس. سجّل دخول بحساب الإدارة.</p><a class="primary" href="login.html">تسجيل الدخول</a></div></section>
+<section class="section" id="adminArea" style="display:none"><h2>لوحة الإدارة</h2>
+<div class="notice">المنتجات والطلبات محفوظة في متصفح الجهاز ده فقط. لا تدخل بيانات دفع أو إيصالات.</div>
+<div class="stats" id="stats"></div>
+<div class="tabs"><button class="secondary" onclick="showAdminTab('productsTab')">إدارة المنتجات</button><button class="secondary" onclick="showAdminTab('ordersTab')">الطلبات</button><button class="secondary" onclick="showAdminTab('accountsTab')">👥 الحسابات</button><button class="secondary" onclick="showAdminTab('settingsTab')">⚙️ الإعدادات</button><a class="secondary" href="index.html">🏠 خروج للرئيسية</a></div>
+<div id="productsTab"><div class="box adminform"><h3>إضافة منتج/كارت</h3>
+<label>القسم</label><select id="newType"><option value="topup">شحن الألعاب</option><option value="game">شراء الألعاب (لعبة مدفوعة)</option><option value="account">شراء حسابات (لعبة أو منصة)</option></select>
+<label>اسم اللعبة</label><input id="newGame" placeholder="مثال: Roblox">
+<label>اسم الكارت</label><input id="newName" placeholder="مثال: Roblox Gift Card">
+<label>الفئة/القيمة</label><input id="newVariant" placeholder="مثال: 40 Robux">
+<label>السعر بالجنيه</label><input id="newPrice" type="number" min="1" placeholder="السعر">
+<label>الكمية المتاحة في المخزون (فاضي = بلا حدود)</label><input id="newStock" type="number" min="0" placeholder="مثال: 20"><label>صورة المنتج (من جهازك)</label><input id="newImage" type="file" accept="image/*">
+<div class="small">الصورة بتتصغّر تلقائيًا عشان ما تملاش مساحة المتصفح.</div>
+<button class="primary" style="margin-top:10px" onclick="addProduct()">إضافة المنتج</button></div>
+<h3>المنتجات الحالية</h3><div id="adminProducts"></div></div>
+<div id="ordersTab" style="display:none"><h3>طلبات العملاء</h3><div id="adminOrders"></div></div>
+<div id="accountsTab" style="display:none"><h3>الحسابات</h3><div id="adminAccounts"></div></div>
+<div id="settingsTab" style="display:none"><div class="box adminform"><h3>إعدادات المتجر</h3><label>رقم واتساب المتجر (بصيغة دولية بدون +)</label><input id="setWa" inputmode="tel" placeholder="201001234567"><label>حساب انستا باي للدفع (رقم موبايل أو عنوان)</label><input id="setInsta" placeholder="01xxxxxxxxx أو name@instapay"><button class="primary" onclick="saveSettings()">حفظ</button></div>
+<div class="box adminform" style="margin-top:12px"><h3>تغيير كلمة السر</h3><label>كلمة السر الحالية</label><div class="pw"><input id="pwOld" type="password" autocomplete="current-password"><button type="button" class="eye" tabindex="-1" aria-label="إظهار/إخفاء كلمة السر" onclick="togglePw('pwOld',this)">👁️</button></div><label>كلمة السر الجديدة (متوسطة أو قوية)</label><div class="pw"><input id="pwNew" type="password" autocomplete="new-password" oninput="showMeter('pwNew','nMeter')"><button type="button" class="eye" tabindex="-1" aria-label="إظهار/إخفاء كلمة السر" onclick="togglePw('pwNew',this)">👁️</button></div><div class="meter" id="nMeter"><i></i><i></i><i></i></div><div class="mlabel" id="nMeterL"></div><label>تأكيد كلمة السر الجديدة</label><div class="pw"><input id="pwNew2" type="password" autocomplete="new-password"><button type="button" class="eye" tabindex="-1" aria-label="إظهار/إخفاء كلمة السر" onclick="togglePw('pwNew2',this)">👁️</button></div><button class="primary" style="margin-top:8px" onclick="changePassword()">تغيير كلمة السر</button></div></div></section>
+<footer>© Vexy store</footer>
+<nav class="bnav"><div><a href="index.html"><span>🏠</span>الرئيسية</a><a href="login.html"><span>📦</span>طلباتي</a><a href="cart.html"><span>🛒</span>السلة<b id="cartCount2">0</b></a><a href="login.html"><span>👤</span>حسابي</a></div></nav>
+<div class="toast" id="toast"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="firebase-config.js"></script><script src="app.js"></script></body></html>
