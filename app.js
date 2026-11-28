@@ -1,11 +1,9 @@
 // ===== إعدادات المتجر =====
-const STORE_WHATSAPP='';      // اكتب رقم المتجر بصيغة دولية بدون + مثال: 201001234567
+const STORE_WHATSAPP='201040477804';      // اكتب رقم المتجر بصيغة دولية بدون + مثال: 201001234567
 const ADMIN_EMAIL='marcellusvictor048@gmail.com';
 
 const seed=[
 {id:1,game:'Roblox',name:'Roblox Gift Card',image:'',desc:'كارت رقمي',variants:[{label:'400 Robux',price:250,stock:50},{label:'800 Robux',price:480,stock:50}]},
-{id:2,game:'PUBG Mobile',name:'PUBG UC',image:'',desc:'كارت رقمي',variants:[{label:'60 UC',price:50,stock:50},{label:'325 UC',price:250,stock:50}]},
-{id:3,game:'Free Fire',name:'Free Fire Diamonds',image:'',desc:'كارت رقمي',variants:[{label:'110 💎',price:60,stock:50},{label:'583 💎',price:300,stock:50}]},
 {id:4,type:'game',game:'GTA V',name:'GTA V',image:'',desc:'لعبة مدفوعة (مثال — عدّل السعر)',variants:[{label:'PC',price:300,stock:10},{label:'PlayStation',price:350,stock:10}]},
 {id:5,type:'game',game:'EA FC',name:'EA FC 26',image:'',desc:'لعبة مدفوعة (مثال — عدّل السعر)',variants:[{label:'PC',price:1200,stock:10},{label:'PlayStation',price:1400,stock:10}]},
 {id:6,type:'account',game:'PUBG Mobile',name:'حساب PUBG Mobile',image:'',desc:'حساب جاهز (مثال — عدّل التفاصيل والسعر)',variants:[{label:'مستوى متوسط',price:500,stock:3},{label:'مستوى عالي',price:1500,stock:2}]},
@@ -16,7 +14,7 @@ function load(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){re
 const $=id=>document.getElementById(id);
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
-let products=seed.map(p=>JSON.parse(JSON.stringify(p))),cart=load('maro_cart',[]),orders=[],settings={};
+let products=seed.concat(typeof NEW_ITEMS!=='undefined'?NEW_ITEMS:[]).map(p=>JSON.parse(JSON.stringify(p))),cart=load('maro_cart',[]),orders=[],settings={};
 function persist(){}
 function persistCart(){try{localStorage.setItem('maro_cart',JSON.stringify(cart))}catch(e){}}
 
@@ -34,6 +32,11 @@ async function loadData(){
   if(!ps.empty)products=ps.docs.map(d=>d.data()).sort((a,b)=>a.id-b.id);
   else if(isAdmin()){for(const p of products)await db.collection('products').doc(String(p.id)).set(p)}
   let st=await db.collection('settings').doc('main').get();settings=st.exists?st.data():{};
+  if(isAdmin()&&!settings.itemsV2&&typeof NEW_ITEMS!=='undefined'){
+   for(const old of products.filter(p=>p.id===2||p.id===3||(p.id>=100&&p.id<200))){products=products.filter(p=>p.id!==old.id);await db.collection('products').doc(String(old.id)).delete()}
+   for(const it of NEW_ITEMS){if(!products.some(p=>p.id===it.id)){products.push(JSON.parse(JSON.stringify(it)));await db.collection('products').doc(String(it.id)).set(it)}}
+   products.sort((a,b)=>a.id-b.id);settings.itemsV2=true;await db.collection('settings').doc('main').set(settings);
+  }
   let u=session();
   if(u){
    let q=isAdmin()?db.collection('orders'):db.collection('orders').where('email','==',u.email);
@@ -87,7 +90,7 @@ function render(){
  let so=$('sort')?$('sort').value:'new',minP=p=>Math.min(...p.variants.map(v=>Number(v.price)));
  if(so==='low')shown=[...shown].sort((x,y)=>minP(x)-minP(y));else if(so==='high')shown=[...shown].sort((x,y)=>minP(y)-minP(x));
  if($('resCount'))$('resCount').textContent='عرض '+shown.length+' منتج';
- let wl='https://wa.me/'+waNumber();['waSupport','waFoot'].forEach(i=>{if($(i))$(i).href=wl});
+ let wn=waNumber(),wl=wn?'https://wa.me/'+wn:'#';['waSupport','waFoot'].forEach(i=>{if($(i)){$(i).href=wl;$(i).onclick=wn?null:(e=>{e.preventDefault();toast('رقم الواتساب لسه ما اتحددش')})}});
  $('products').innerHTML=shown.map(p=>`<article class="card">${p.variants.every(v=>stockOf(v)<=0)?'<span class="badge out">نفدت الكمية</span>':p.variants.length>1?'<span class="badge">عدة فئات</span>':''}${p.image?`<img class="gameicon" src="${p.image}" alt="${esc(p.name)}">`:`<div class="gameicon ph" style="background:${gStyle(p.game)[1]}"><span style="font-size:46px">${gStyle(p.game)[0]}</span></div>`}<span class="tag">${esc(p.game)}</span><h3>${esc(p.name)}</h3><p>${esc(p.desc||p.game)}</p><div class="pick">اختر الكمية</div><div class="chips">${p.variants.map((v,i)=>`<button class="chip ${i===selIdx(p)?'on':''} ${stockOf(v)<=0?'out':''}" onclick="pickVariant(${p.id},${i})">${esc(v.label)}</button>`).join('')}</div><div class="price" id="price-${p.id}">${p.variants[selIdx(p)].price} ج.م</div>${(()=>{let t=stockText(p.variants[selIdx(p)]);return t[0]?`<div class="stk ${t[1]}">${t[0]}</div>`:''})()}<button class="primary" ${stockOf(p.variants[selIdx(p)])<=0?'disabled':''} onclick="addToCart(${p.id})">${stockOf(p.variants[selIdx(p)])<=0?'نفدت الكمية':'أضف للسلة'}</button></article>`).join('')||'<p class="empty">مفيش منتجات مطابقة حاليًا.</p>';
 }
 function setSection(x){section=x;$('filter').value='all';$('search').value='';render()}
