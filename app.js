@@ -32,10 +32,10 @@ async function loadData(){
   if(!ps.empty)products=ps.docs.map(d=>d.data()).sort((a,b)=>a.id-b.id);
   else if(isAdmin()){for(const p of products)await db.collection('products').doc(String(p.id)).set(p)}
   let st=await db.collection('settings').doc('main').get();settings=st.exists?st.data():{};
-  if(isAdmin()&&!settings.itemsV3&&typeof NEW_ITEMS!=='undefined'){
+  if(isAdmin()&&!settings.itemsV4&&typeof NEW_ITEMS!=='undefined'){
    for(const old of products.filter(p=>p.id===2||p.id===3||(p.id>=100&&p.id<200))){products=products.filter(p=>p.id!==old.id);await db.collection('products').doc(String(old.id)).delete()}
    for(const it of NEW_ITEMS){if(!products.some(p=>p.id===it.id)){products.push(JSON.parse(JSON.stringify(it)));await db.collection('products').doc(String(it.id)).set(it)}}
-   products.sort((a,b)=>a.id-b.id);settings.itemsV3=true;await db.collection('settings').doc('main').set(settings);
+   products.sort((a,b)=>a.id-b.id);settings.itemsV4=true;await db.collection('settings').doc('main').set(settings);
   }
   let u=session();
   if(u){

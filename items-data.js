@@ -2,22 +2,22 @@
 const NEW_ITEMS=[
 {
 "game": "PlayStation",
-"name": "PlayStation — CAD",
+"name": "PlayStation — كندا",
 "desc": "كارت رقمي",
 "image": "playstation.jpg",
 "variants": [
 {
-"label": "CAD 10",
+"label": "CAD 10 PSN Card",
 "price": 545,
 "stock": null
 },
 {
-"label": "CAD 25",
+"label": "CAD 25 PSN Card",
 "price": 1303,
 "stock": null
 },
 {
-"label": "CAD 50",
+"label": "CAD 50 PSN Card",
 "price": 2596,
 "stock": null
 }
@@ -26,28 +26,28 @@ const NEW_ITEMS=[
 },
 {
 "game": "PlayStation",
-"name": "PlayStation — EUR",
+"name": "PlayStation — فرنسا",
 "desc": "كارت رقمي",
 "image": "playstation.jpg",
 "variants": [
 {
-"label": "5 EUR",
-"price": 354,
+"label": "5 EUR PSN Card",
+"price": 375,
 "stock": null
 },
 {
-"label": "10 EUR",
-"price": 715,
+"label": "10 EUR PSN Card",
+"price": 744,
 "stock": null
 },
 {
-"label": "20 EUR",
-"price": 1421,
+"label": "20 EUR PSN Card",
+"price": 1499,
 "stock": null
 },
 {
-"label": "50 EUR",
-"price": 3531,
+"label": "50 EUR PSN Card",
+"price": 3730,
 "stock": null
 }
 ],
@@ -55,48 +55,28 @@ const NEW_ITEMS=[
 },
 {
 "game": "PlayStation",
-"name": "PlayStation — USD",
+"name": "PlayStation — ألمانيا",
 "desc": "كارت رقمي",
 "image": "playstation.jpg",
 "variants": [
 {
-"label": "$5",
-"price": 329,
+"label": "5 EUR PSN Card",
+"price": 354,
 "stock": null
 },
 {
-"label": "$10",
-"price": 670,
+"label": "10 EUR PSN Card",
+"price": 715,
 "stock": null
 },
 {
-"label": "$20",
-"price": 1308,
+"label": "20 EUR PSN Card",
+"price": 1421,
 "stock": null
 },
 {
-"label": "$25",
-"price": 1727,
-"stock": null
-},
-{
-"label": "$40",
-"price": 2708,
-"stock": null
-},
-{
-"label": "$50",
-"price": 3365,
-"stock": null
-},
-{
-"label": "$70",
-"price": 4760,
-"stock": null
-},
-{
-"label": "$100",
-"price": 6709,
+"label": "50 EUR PSN Card",
+"price": 3531,
 "stock": null
 }
 ],
@@ -104,27 +84,202 @@ const NEW_ITEMS=[
 },
 {
 "game": "PlayStation",
-"name": "PlayStation — GBP",
+"name": "PlayStation — السعودية",
 "desc": "كارت رقمي",
 "image": "playstation.jpg",
 "variants": [
 {
-"label": "10 GBP",
-"price": 967,
+"label": "$5 USD PSN Card",
+"price": 347,
 "stock": null
 },
 {
-"label": "20 GBP",
-"price": 1928,
+"label": "$10 USD PSN Card",
+"price": 736,
 "stock": null
 },
 {
-"label": "50 GBP",
-"price": 4759,
+"label": "$20 USD PSN Card",
+"price": 1437,
+"stock": null
+},
+{
+"label": "$5 USD PSN Card",
+"price": 329,
+"stock": null
+},
+{
+"label": "$10 USD PSN Card",
+"price": 670,
+"stock": null
+},
+{
+"label": "$20 USD PSN Card",
+"price": 1308,
 "stock": null
 }
 ],
 "id": 103
+},
+{
+"game": "PlayStation",
+"name": "PlayStation — الكويت",
+"desc": "كارت رقمي",
+"image": "playstation.jpg",
+"variants": [
+{
+"label": "$5 USD PSN Card",
+"price": 369,
+"stock": null
+},
+{
+"label": "$10 USD PSN Card",
+"price": 693,
+"stock": null
+},
+{
+"label": "$20 USD PSN Card",
+"price": 1370,
+"stock": null
+},
+{
+"label": "$50 USD PSN Card",
+"price": 3406,
+"stock": null
+},
+{
+"label": "$70 USD PSN Card",
+"price": 4760,
+"stock": null
+}
+],
+"id": 104
+},
+{
+"game": "PlayStation",
+"name": "PlayStation — قطر",
+"desc": "كارت رقمي",
+"image": "playstation.jpg",
+"variants": [
+{
+"label": "$5 USD PSN Card",
+"price": 330,
+"stock": null
+},
+{
+"label": "$10 USD PSN Card",
+"price": 726,
+"stock": null
+},
+{
+"label": "$20 USD PSN Card",
+"price": 1376,
+"stock": null
+},
+{
+"label": "$50 USD PSN Card",
+"price": 3421,
+"stock": null
+},
+{
+"label": "$70 USD PSN Card",
+"price": 4781,
+"stock": null
+}
+],
+"id": 105
+},
+{
+"game": "PlayStation",
+"name": "PlayStation — الإمارات",
+"desc": "كارت رقمي",
+"image": "playstation.jpg",
+"variants": [
+{
+"label": "$5 USD PSN Card",
+"price": 330,
+"stock": null
+},
+{
+"label": "$10 USD PSN Card",
+"price": 693,
+"stock": null
+},
+{
+"label": "$70 USD PSN Card",
+"price": 4781,
+"stock": null
+},
+{
+"label": "PlayStation UAE $40",
+"price": 2708,
+"stock": null
+},
+{
+"label": "PlayStation UAE $20",
+"price": 1353,
+"stock": null
+},
+{
+"label": "PlayStation UAE $50",
+"price": 3365,
+"stock": null
+},
+{
+"label": "PlayStation UAE $100",
+"price": 6709,
+"stock": null
+}
+],
+"id": 106
+},
+{
+"game": "PlayStation",
+"name": "PlayStation — بريطانيا",
+"desc": "كارت رقمي",
+"image": "playstation.jpg",
+"variants": [
+{
+"label": "10 GBP PSN Card",
+"price": 967,
+"stock": null
+},
+{
+"label": "20 GBP PSN Card",
+"price": 1933,
+"stock": null
+},
+{
+"label": "50 GBP PSN Card",
+"price": 4759,
+"stock": null
+}
+],
+"id": 107
+},
+{
+"game": "PlayStation",
+"name": "PlayStation — أمريكا",
+"desc": "كارت رقمي",
+"image": "playstation.jpg",
+"variants": [
+{
+"label": "$25 USD PSN Card",
+"price": 1732,
+"stock": null
+},
+{
+"label": "$50 USD PSN Card",
+"price": 3443,
+"stock": null
+},
+{
+"label": "$100 USD PSN Card",
+"price": 6865,
+"stock": null
+}
+],
+"id": 108
 },
 {
 "game": "PUBG Mobile",
@@ -162,7 +317,7 @@ const NEW_ITEMS=[
 "stock": null
 }
 ],
-"id": 104,
+"id": 109,
 "image": "pubg.jpg"
 },
 {
@@ -176,7 +331,7 @@ const NEW_ITEMS=[
 "stock": null
 }
 ],
-"id": 105,
+"id": 110,
 "image": "steam.jpg"
 },
 {
@@ -205,7 +360,7 @@ const NEW_ITEMS=[
 "stock": null
 }
 ],
-"id": 106,
+"id": 111,
 "image": "steam.jpg"
 },
 {
@@ -239,7 +394,7 @@ const NEW_ITEMS=[
 "stock": null
 }
 ],
-"id": 107,
+"id": 112,
 "image": "freefire.jpg"
 },
 {
@@ -263,7 +418,7 @@ const NEW_ITEMS=[
 "stock": null
 }
 ],
-"id": 108,
+"id": 113,
 "image": "valorant.jpg"
 },
 {
@@ -287,7 +442,7 @@ const NEW_ITEMS=[
 "stock": null
 }
 ],
-"id": 109,
+"id": 114,
 "image": "valorant.jpg"
 },
 {
@@ -346,7 +501,7 @@ const NEW_ITEMS=[
 "stock": null
 }
 ],
-"id": 110,
+"id": 115,
 "image": "xbox.jpg"
 },
 {
@@ -380,7 +535,7 @@ const NEW_ITEMS=[
 "stock": null
 }
 ],
-"id": 111,
+"id": 116,
 "image": "xbox.jpg"
 },
 {
@@ -429,7 +584,7 @@ const NEW_ITEMS=[
 "stock": null
 }
 ],
-"id": 112,
+"id": 117,
 "image": "xbox.jpg"
 },
 {
@@ -448,7 +603,7 @@ const NEW_ITEMS=[
 "stock": null
 }
 ],
-"id": 113,
+"id": 118,
 "image": "xbox.jpg"
 },
 {
@@ -467,7 +622,7 @@ const NEW_ITEMS=[
 "stock": null
 }
 ],
-"id": 114,
+"id": 119,
 "image": "xbox.jpg"
 },
 {
@@ -486,7 +641,7 @@ const NEW_ITEMS=[
 "stock": null
 }
 ],
-"id": 115,
+"id": 120,
 "image": "fcmobile.jpg"
 },
 {
@@ -535,7 +690,7 @@ const NEW_ITEMS=[
 "stock": null
 }
 ],
-"id": 116,
+"id": 121,
 "image": "mobilelegends.jpg"
 },
 {
@@ -574,7 +729,7 @@ const NEW_ITEMS=[
 "stock": null
 }
 ],
-"id": 117,
+"id": 122,
 "image": ""
 },
 {
@@ -608,7 +763,7 @@ const NEW_ITEMS=[
 "stock": null
 }
 ],
-"id": 118,
+"id": 123,
 "image": "razer.jpg"
 },
 {
@@ -632,7 +787,7 @@ const NEW_ITEMS=[
 "stock": null
 }
 ],
-"id": 119,
+"id": 124,
 "image": "fortnite.jpg"
 },
 {
@@ -661,7 +816,7 @@ const NEW_ITEMS=[
 "stock": null
 }
 ],
-"id": 120,
+"id": 125,
 "image": "apex.jpg"
 }
 ];
