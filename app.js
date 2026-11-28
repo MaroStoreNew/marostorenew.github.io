@@ -16,14 +16,35 @@ function load(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){re
 const $=id=>document.getElementById(id);
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
-let products=load('maro_products',null)||seed,cart=load('maro_cart',[]),orders=load('maro_orders',[]),settings=load('maro_settings',{});
-function persist(){localStorage.setItem('maro_products',JSON.stringify(products));localStorage.setItem('maro_orders',JSON.stringify(orders))}
+let products=seed.map(p=>JSON.parse(JSON.stringify(p))),cart=load('maro_cart',[]),orders=[],settings={};
+function persist(){}
 function persistCart(){try{localStorage.setItem('maro_cart',JSON.stringify(cart))}catch(e){}}
 
 // ===== الحسابات عبر Firebase Authentication (تأكيد الإيميل إجباري) =====
 const FB_ON=typeof firebase!=='undefined'&&typeof FIREBASE_CONFIG!=='undefined'&&FIREBASE_CONFIG.apiKey&&!/PASTE/.test(FIREBASE_CONFIG.apiKey);
 let auth=null,currentUser=null;
-if(FB_ON){firebase.initializeApp(FIREBASE_CONFIG);auth=firebase.auth();auth.languageCode='ar'}
+let db=null;
+if(FB_ON){firebase.initializeApp(FIREBASE_CONFIG);auth=firebase.auth();auth.languageCode='ar';if(firebase.firestore)db=firebase.firestore()}
+// ===== البيانات في Firestore (مشتركة بين كل الأجهزة) =====
+let dbErr=false;
+async function loadData(){
+ if(!db)return;
+ try{
+  let ps=await db.collection('products').get();
+  if(!ps.empty)products=ps.docs.map(d=>d.data()).sort((a,b)=>a.id-b.id);
+  else if(isAdmin()){for(const p of products)await db.collection('products').doc(String(p.id)).set(p)}
+  let st=await db.collection('settings').doc('main').get();settings=st.exists?st.data():{};
+  let u=session();
+  if(u){
+   let q=isAdmin()?db.collection('orders'):db.collection('orders').where('email','==',u.email);
+   let os=await q.get();orders=os.docs.map(d=>d.data()).sort((a,b)=>(b.ts||0)-(a.ts||0));
+  }
+ }catch(e){dbErr=true;console.error(e);toast('تعذّر تحميل البيانات — تأكد من تفعيل Firestore وقواعد الأمان')}
+}
+async function dbSet(col,id,data){if(!db){toast('Firestore غير متاح');return false}try{await db.collection(col).doc(String(id)).set(data);return true}catch(e){toast('فشل الحفظ: '+((e&&e.code)||e));return false}}
+async function dbDel(col,id){if(!db)return false;try{await db.collection(col).doc(String(id)).delete();return true}catch(e){toast('فشل الحذف: '+((e&&e.code)||e));return false}}
+const saveProd=p=>dbSet('products',p.id,p);
+
 // المستخدم "داخل" فقط لو إيميله متأكد
 const authReady=new Promise(res=>{
  if(!FB_ON){res();return}
@@ -87,7 +108,7 @@ function cartView(){
 function chgQty(i,d){let v=cartVariant(cart[i]);if(d>0&&v&&cart[i].qty+1>stockOf(v)){toast('المتاح بس '+stockOf(v));return}cart[i].qty+=d;if(cart[i].qty<1)cart.splice(i,1);persistCart();updateBadge();cartView();payView()}
 function removeCart(i){cart.splice(i,1);persistCart();updateBadge();cartView();payView()}
 function validPhone(s){let d=s.replace(/[\s\-+()]/g,'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c));return /^\d{10,15}$/.test(d)}
-function submitOrder(){
+async function submitOrder(){
  if(!cart.length){toast('ضيف منتج للسلة الأول');return}
  if(!session()){toast('سجّل حساب أو ادخل الأول عشان تكمل الطلب');setTimeout(()=>location.href='login.html?mode=register&next=cart.html',900);return}
  let name=$('customerName').value.trim(),contact=$('customerContact').value.trim();
@@ -95,8 +116,8 @@ function submitOrder(){
  if(!name){toast('يرجى كتابة الاسم');$('customerName').focus();return}
  if(!contact||!validPhone(contact)){toast('اكتب رقم واتساب صحيح');$('customerContact').focus();return}
  for(const c of cart){let v=cartVariant(c);if(!v){toast('المنتج '+c.name+' لم يعد متاحًا');return}if(c.qty>stockOf(v)){toast('المتاح من '+c.name+' ('+c.variant+') بس '+stockOf(v));return}}
- let order={id:'M-'+Date.now().toString().slice(-6),items:cart.map(c=>({...c})),total:cartTotal(),name,contact,email:session()?session().email:'',notes:$('notes').value.trim(),payment:'انستا باي',terms:true,status:'طلب جديد',date:new Date().toLocaleString('ar-EG')};
- applyStock(order,-1);orders.unshift(order);persist();
+ let order={id:'M-'+Date.now().toString().slice(-6),items:cart.map(c=>({...c})),total:cartTotal(),name,contact,email:session()?session().email:'',notes:$('notes').value.trim(),payment:'انستا باي',terms:true,status:'طلب جديد',stockApplied:false,ts:Date.now(),date:new Date().toLocaleString('ar-EG')};
+ if(!await dbSet('orders',order.id,order))return;orders.unshift(order);
  if(waNumber()){
   let msg=`طلب جديد ${order.id}\nالاسم: ${name}\nواتساب: ${contact}\n`+order.items.map(i=>`• ${i.name} / ${i.variant} × ${i.qty}`).join('\n')+`\nالإجمالي المبدئي: ${order.total} ج.م\nالدفع: انستا باي`+(order.notes?`\nملاحظات: ${order.notes}`:'');
   window.open('https://wa.me/'+waNumber()+'?text='+encodeURIComponent(msg),'_blank');
@@ -172,7 +193,7 @@ function adminInit(){
  renderAdminProducts();renderAdminOrders();$('setWa').value=settings.whatsapp||'';$('setInsta').value=settings.instapay||''}
 function showAdminTab(t){['productsTab','ordersTab','accountsTab','settingsTab'].forEach(x=>$(x).style.display=x===t?'block':'none');if(t==='accountsTab')renderAccounts()}
 function renderAccounts(){
- $('adminAccounts').innerHTML='<div class="notice">الحسابات بتتخزن عند Firebase مش في المتصفح. شوفها وامسحها من <b>Firebase Console ← Authentication ← Users</b>. الطلبات هنا بتظهر لكل إيميل أكمل طلب من الجهاز ده.</div>'+[...new Set(orders.map(o=>o.email).filter(Boolean))].map(e=>{let mine=orders.filter(o=>o.email===e);return `<div class="box" style="margin:10px 0"><b><bdi>${esc(e)}</bdi></b> ${e===ADMIN_EMAIL?'<span class="pill">أدمن</span>':''}<p class="small" style="margin:0">عدد الطلبات: <b>${mine.length}</b> • الإجمالي: <b>${mine.reduce((n,o)=>n+o.total,0)} ج.م</b></p></div>`}).join('')}
+ $('adminAccounts').innerHTML='<div class="notice">الحسابات بتتخزن عند Firebase مش في المتصفح. شوفها وامسحها من <b>Firebase Console ← Authentication ← Users</b>. الطلبات هنا بتظهر لكل إيميل أكمل طلب.</div>'+[...new Set(orders.map(o=>o.email).filter(Boolean))].map(e=>{let mine=orders.filter(o=>o.email===e);return `<div class="box" style="margin:10px 0"><b><bdi>${esc(e)}</bdi></b> ${e===ADMIN_EMAIL?'<span class="pill">أدمن</span>':''}<p class="small" style="margin:0">عدد الطلبات: <b>${mine.length}</b> • الإجمالي: <b>${mine.reduce((n,o)=>n+o.total,0)} ج.م</b></p></div>`}).join('')}
 function renderStats(){
  let rev=orders.filter(o=>o.status==='تم الدفع'||o.status==='تم التنفيذ').reduce((s,o)=>s+o.total,0);
  $('stats').innerHTML=`<div class="stat"><b>${products.length}</b>منتج</div><div class="stat"><b>${orders.length}</b>طلب</div><div class="stat"><b>${orders.filter(o=>o.status==='طلب جديد').length}</b>طلب جديد</div><div class="stat"><b>${rev}</b>إيراد (ج.م)</div><div class="stat"><b>${products.reduce((n,p)=>n+p.variants.filter(v=>v.stock!=null&&v.stock<=3).length,0)}</b>مخزون منخفض</div>`}
@@ -181,30 +202,35 @@ function shrink(file,cb){
 function addProduct(){
  let game=$('newGame').value.trim(),name=$('newName').value.trim(),variant=$('newVariant').value.trim(),price=Number($('newPrice').value),stRaw=$('newStock').value.trim(),stock=stRaw===''?null:Math.max(0,parseInt(stRaw)||0),file=$('newImage').files[0],type=$('newType').value;
  if(!game||!name||!variant||!(price>=1)){toast('املأ بيانات المنتج بشكل صحيح');return}
- const save=image=>{
+ const save=async image=>{
   let existing=products.find(p=>(p.type||'topup')===type&&p.game.toLowerCase()===game.toLowerCase()&&p.name.toLowerCase()===name.toLowerCase());
-  let snapshot=JSON.stringify(products);
-  if(existing){existing.variants.push({label:variant,price,stock});if(image&&!existing.image)existing.image=image}
-  else products.push({id:Date.now(),type,game,name,image:image||'',desc:type==='game'?'لعبة مدفوعة':type==='account'?'حساب جاهز':'كارت رقمي',variants:[{label:variant,price,stock}]});
-  try{persist()}catch(e){products=JSON.parse(snapshot);toast('المساحة ممتلئة، اختار صورة أصغر');return}
+  let snapshot=JSON.stringify(products),target;
+  if(existing){existing.variants.push({label:variant,price,stock});if(image&&!existing.image)existing.image=image;target=existing}
+  else products.push(target={id:Date.now(),type,game,name,image:image||'',desc:type==='game'?'لعبة مدفوعة':type==='account'?'حساب جاهز':'كارت رقمي',variants:[{label:variant,price,stock}]});
+  if(!await saveProd(target)){products=JSON.parse(snapshot);return}
   renderAdminProducts();['newGame','newName','newVariant','newPrice','newStock'].forEach(id=>$(id).value='');$('newImage').value='';toast(existing?'تمت إضافة الفئة للمنتج الموجود':'تم إضافة المنتج')};
  file?shrink(file,save):save('')}
 function renderAdminProducts(){
  renderStats();
  $('adminProducts').innerHTML=products.map(p=>`<div class="box" style="margin:10px 0"><div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div style="display:flex;gap:10px;align-items:center">${p.image?`<img src="${p.image}" style="width:64px;height:64px;object-fit:contain;border-radius:10px;background:#f1e8ff">`:''}<b><bdi>${esc(p.game)} — ${esc(p.name)}</bdi></b> <span class="pill">${{game:'شراء لعبة',account:'حساب'}[p.type]||'شحن'}</span></div><button class="secondary danger" onclick="deleteProduct(${p.id})">حذف المنتج</button></div>${p.variants.map((v,i)=>`<div class="vrow"><span><bdi>${esc(v.label)}</bdi> : <b><bdi>${v.price} ج.م</bdi></b> • المخزون: <b>${v.stock==null?'∞':v.stock}</b></span><button class="secondary" onclick="editPrice(${p.id},${i})">✎ السعر</button><button class="secondary" onclick="editStock(${p.id},${i})">✎ المخزون</button><button class="secondary danger" onclick="delVariant(${p.id},${i})">✕</button></div>`).join('')}<div class="addv adminform"><input id="vl-${p.id}" placeholder="فئة جديدة"><input id="vp-${p.id}" type="number" min="1" placeholder="السعر"><input id="vs-${p.id}" type="number" min="0" placeholder="المخزون"><button class="secondary" onclick="addVariant(${p.id})">+ فئة</button></div></div>`).join('')||'<p class="empty">لا توجد منتجات.</p>'}
-function editPrice(id,i){let p=products.find(x=>x.id===id),n=Number(prompt('السعر الجديد (ج.م):',p.variants[i].price));if(n>=1){p.variants[i].price=n;persist();renderAdminProducts();toast('تم تحديث السعر')}}
-function delVariant(id,i){let p=products.find(x=>x.id===id);if(!confirm('حذف الفئة؟'))return;p.variants.splice(i,1);if(!p.variants.length)products=products.filter(x=>x.id!==id);persist();renderAdminProducts()}
-function editStock(id,i){let v=products.find(x=>x.id===id).variants[i],r=prompt('المخزون الجديد (فاضي = بلا حدود):',v.stock==null?'':v.stock);if(r===null)return;r=r.trim();v.stock=r===''?null:Math.max(0,parseInt(r)||0);persist();renderAdminProducts();toast('تم تحديث المخزون')}
-function addVariant(id){let l=$('vl-'+id).value.trim(),pr=Number($('vp-'+id).value),sr=$('vs-'+id).value.trim(),sk=sr===''?null:Math.max(0,parseInt(sr)||0);if(!l||!(pr>=1)){toast('اكتب الفئة والسعر');return}products.find(x=>x.id===id).variants.push({label:l,price:pr,stock:sk});persist();renderAdminProducts();toast('تمت إضافة الفئة')}
-function deleteProduct(id){if(!confirm('حذف المنتج؟'))return;products=products.filter(p=>p.id!==id);persist();renderAdminProducts()}
+function editPrice(id,i){let p=products.find(x=>x.id===id),n=Number(prompt('السعر الجديد (ج.م):',p.variants[i].price));if(n>=1){p.variants[i].price=n;saveProd(p);renderAdminProducts();toast('تم تحديث السعر')}}
+function delVariant(id,i){let p=products.find(x=>x.id===id);if(!confirm('حذف الفئة؟'))return;p.variants.splice(i,1);if(!p.variants.length){products=products.filter(x=>x.id!==id);dbDel('products',id)}else saveProd(p);renderAdminProducts()}
+function editStock(id,i){let v=products.find(x=>x.id===id).variants[i],r=prompt('المخزون الجديد (فاضي = بلا حدود):',v.stock==null?'':v.stock);if(r===null)return;r=r.trim();v.stock=r===''?null:Math.max(0,parseInt(r)||0);saveProd(products.find(x=>x.variants.includes(v)));renderAdminProducts();toast('تم تحديث المخزون')}
+function addVariant(id){let l=$('vl-'+id).value.trim(),pr=Number($('vp-'+id).value),sr=$('vs-'+id).value.trim(),sk=sr===''?null:Math.max(0,parseInt(sr)||0);if(!l||!(pr>=1)){toast('اكتب الفئة والسعر');return}{let p=products.find(x=>x.id===id);p.variants.push({label:l,price:pr,stock:sk});saveProd(p)}renderAdminProducts();toast('تمت إضافة الفئة')}
+function deleteProduct(id){if(!confirm('حذف المنتج؟'))return;products=products.filter(p=>p.id!==id);dbDel('products',id);renderAdminProducts()}
 const STATUSES=['طلب جديد','مراجعة الطلب','بانتظار الدفع','تم الدفع','تم التنفيذ','ملغي'];
 function waLink(o){let n=o.contact.replace(/[\s\-+()]/g,'');if(n.startsWith('0'))n='20'+n.slice(1);return 'https://wa.me/'+n+'?text='+encodeURIComponent('أهلًا '+o.name+'، بخصوص طلبك '+o.id+' من Vexy store')}
 function renderAdminOrders(){
  renderStats();
  $('adminOrders').innerHTML=orders.map(o=>`<div class="box" style="margin:10px 0"><b>${esc(o.id)}</b> — ${esc(o.date)}<p>العميل: ${esc(o.name)} • التواصل: ${esc(o.contact)}${o.email?' • <bdi>'+esc(o.email)+'</bdi>':''}</p><p>الطلب: ${o.items.map(i=>'<bdi>'+esc(i.name)+' / '+esc(i.variant)+'</bdi> × '+(i.qty||1)).join('، ')}</p><b>الإجمالي المبدئي: ${o.total} جنيه</b><p>ملاحظات: ${esc(o.notes||'—')}</p><label>حالة الطلب</label><div class="adminform"><select onchange="updateStatus('${o.id}',this.value)">${STATUSES.map(s=>`<option ${o.status===s?'selected':''}>${s}</option>`).join('')}</select></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><a class="wa" target="_blank" rel="noopener" href="${waLink(o)}">💬 تواصل واتساب</a><button class="secondary danger" onclick="deleteOrder('${o.id}')">حذف الطلب</button></div></div>`).join('')||'<p class="empty">لا توجد طلبات بعد.</p>'}
-function updateStatus(id,st){let o=orders.find(x=>x.id===id);if(o){if(st==='ملغي'&&o.status!=='ملغي')applyStock(o,1);else if(o.status==='ملغي'&&st!=='ملغي')applyStock(o,-1);o.status=st;persist();renderAdminProducts();toast('تم تحديث حالة الطلب')}}
-function deleteOrder(id){if(!confirm('حذف الطلب؟'))return;let o=orders.find(x=>x.id===id);if(o&&o.status!=='ملغي')applyStock(o,1);orders=orders.filter(x=>x.id!==id);persist();renderAdminOrders()}
-function saveSettings(){let w=$('setWa').value.replace(/[\s+\-]/g,'');if(w&&!/^\d{10,15}$/.test(w)){toast('رقم غير صحيح');return}settings.whatsapp=w;settings.instapay=$('setInsta').value.trim();localStorage.setItem('maro_settings',JSON.stringify(settings));toast('تم حفظ الإعدادات')}
+async function syncStock(o,st){
+ let want=st!=='ملغي'&&st!=='طلب جديد';
+ if(want&&!o.stockApplied){applyStock(o,-1);o.stockApplied=true}
+ else if(!want&&o.stockApplied){applyStock(o,1);o.stockApplied=false}
+ for(const p of products)if(o.items.some(c=>String(c.key).split('|')[0]===String(p.id)))await saveProd(p)}
+async function updateStatus(id,st){let o=orders.find(x=>x.id===id);if(o){await syncStock(o,st);o.status=st;if(await dbSet('orders',o.id,o)){renderAdminProducts();toast('تم تحديث حالة الطلب')}}}
+async function deleteOrder(id){if(!confirm('حذف الطلب؟'))return;let o=orders.find(x=>x.id===id);if(o)await syncStock(o,'ملغي');orders=orders.filter(x=>x.id!==id);await dbDel('orders',id);renderAdminOrders()}
+async function saveSettings(){let w=$('setWa').value.replace(/[\s+\-]/g,'');if(w&&!/^\d{10,15}$/.test(w)){toast('رقم غير صحيح');return}settings.whatsapp=w;settings.instapay=$('setInsta').value.trim();if(await dbSet('settings','main',settings))toast('تم حفظ الإعدادات')}
 async function changePassword(){
  if(!isAdmin()||!auth.currentUser){toast('غير مصرّح');return}
  let o=$('pwOld').value,n=$('pwNew').value,n2=$('pwNew2').value;
@@ -223,6 +249,8 @@ document.addEventListener('DOMContentLoaded',async()=>{
  const page=document.body.dataset.page;
  if(page==='home')render();
  await authReady;
+ await loadData();
+ if(page==='home')render();
  headerView();
  if(page==='cart'){cartView();payView();let u=session();if(u&&!$('customerName').value)$('customerName').value=u.name}
  if(page==='login'){let m=qs('mode');if(m==='register')mode='register';authView();if(!FB_ON)verifyNotice('','⚠️ Firebase لسه مش متفعّل — حط إعداداتك في ملف firebase-config.js عشان التسجيل والدخول يشتغلوا.')}
