@@ -1,5 +1,5 @@
 // ===== إعدادات المتجر =====
-const STORE_WHATSAPP='';      // اكتب رقم المتجر بصيغة دولية بدون + مثال: 201001234567
+const STORE_WHATSAPP='201040477804';      // اكتب رقم المتجر بصيغة دولية بدون + مثال: 201001234567
 const ADMIN_EMAIL='marcellusvictor048@gmail.com';
 
 const seed=[
@@ -87,7 +87,7 @@ function render(){
  let so=$('sort')?$('sort').value:'new',minP=p=>Math.min(...p.variants.map(v=>Number(v.price)));
  if(so==='low')shown=[...shown].sort((x,y)=>minP(x)-minP(y));else if(so==='high')shown=[...shown].sort((x,y)=>minP(y)-minP(x));
  if($('resCount'))$('resCount').textContent='عرض '+shown.length+' منتج';
- let wl='https://wa.me/'+waNumber();['waSupport','waFoot'].forEach(i=>{if($(i))$(i).href=wl});
+ let wn=waNumber(),wl=wn?'https://wa.me/'+wn:'#';['waSupport','waFoot'].forEach(i=>{if($(i)){$(i).href=wl;$(i).onclick=wn?null:(e=>{e.preventDefault();toast('رقم الواتساب لسه ما اتحددش')})}});
  $('products').innerHTML=shown.map(p=>`<article class="card">${p.variants.every(v=>stockOf(v)<=0)?'<span class="badge out">نفدت الكمية</span>':p.variants.length>1?'<span class="badge">عدة فئات</span>':''}${p.image?`<img class="gameicon" src="${p.image}" alt="${esc(p.name)}">`:`<div class="gameicon ph" style="background:${gStyle(p.game)[1]}"><span style="font-size:46px">${gStyle(p.game)[0]}</span></div>`}<span class="tag">${esc(p.game)}</span><h3>${esc(p.name)}</h3><p>${esc(p.desc||p.game)}</p><div class="pick">اختر الكمية</div><div class="chips">${p.variants.map((v,i)=>`<button class="chip ${i===selIdx(p)?'on':''} ${stockOf(v)<=0?'out':''}" onclick="pickVariant(${p.id},${i})">${esc(v.label)}</button>`).join('')}</div><div class="price" id="price-${p.id}">${p.variants[selIdx(p)].price} ج.م</div>${(()=>{let t=stockText(p.variants[selIdx(p)]);return t[0]?`<div class="stk ${t[1]}">${t[0]}</div>`:''})()}<button class="primary" ${stockOf(p.variants[selIdx(p)])<=0?'disabled':''} onclick="addToCart(${p.id})">${stockOf(p.variants[selIdx(p)])<=0?'نفدت الكمية':'أضف للسلة'}</button></article>`).join('')||'<p class="empty">مفيش منتجات مطابقة حاليًا.</p>';
 }
 function setSection(x){section=x;$('filter').value='all';$('search').value='';render()}
