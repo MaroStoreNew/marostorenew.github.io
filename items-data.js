@@ -4,7 +4,7 @@ const NEW_ITEMS=[
 "game": "PlayStation",
 "name": "PlayStation — CAD",
 "desc": "كارت رقمي",
-"image": "",
+"image": "playstation.jpg",
 "variants": [
 {
 "label": "CAD 10",
@@ -28,7 +28,7 @@ const NEW_ITEMS=[
 "game": "PlayStation",
 "name": "PlayStation — EUR",
 "desc": "كارت رقمي",
-"image": "",
+"image": "playstation.jpg",
 "variants": [
 {
 "label": "5 EUR",
@@ -57,7 +57,7 @@ const NEW_ITEMS=[
 "game": "PlayStation",
 "name": "PlayStation — USD",
 "desc": "كارت رقمي",
-"image": "",
+"image": "playstation.jpg",
 "variants": [
 {
 "label": "$5",
@@ -106,7 +106,7 @@ const NEW_ITEMS=[
 "game": "PlayStation",
 "name": "PlayStation — GBP",
 "desc": "كارت رقمي",
-"image": "",
+"image": "playstation.jpg",
 "variants": [
 {
 "label": "10 GBP",
@@ -163,7 +163,7 @@ const NEW_ITEMS=[
 }
 ],
 "id": 104,
-"image": ""
+"image": "pubg.jpg"
 },
 {
 "game": "Steam",
@@ -177,7 +177,7 @@ const NEW_ITEMS=[
 }
 ],
 "id": 105,
-"image": ""
+"image": "steam.jpg"
 },
 {
 "game": "Steam",
@@ -206,7 +206,7 @@ const NEW_ITEMS=[
 }
 ],
 "id": 106,
-"image": ""
+"image": "steam.jpg"
 },
 {
 "game": "Free Fire",
@@ -240,7 +240,7 @@ const NEW_ITEMS=[
 }
 ],
 "id": 107,
-"image": ""
+"image": "freefire.jpg"
 },
 {
 "game": "Valorant",
@@ -264,7 +264,7 @@ const NEW_ITEMS=[
 }
 ],
 "id": 108,
-"image": ""
+"image": "valorant.jpg"
 },
 {
 "game": "Valorant",
@@ -288,7 +288,7 @@ const NEW_ITEMS=[
 }
 ],
 "id": 109,
-"image": ""
+"image": "valorant.jpg"
 },
 {
 "game": "Xbox",
@@ -347,7 +347,7 @@ const NEW_ITEMS=[
 }
 ],
 "id": 110,
-"image": ""
+"image": "xbox.jpg"
 },
 {
 "game": "Xbox",
@@ -381,7 +381,7 @@ const NEW_ITEMS=[
 }
 ],
 "id": 111,
-"image": ""
+"image": "xbox.jpg"
 },
 {
 "game": "Xbox",
@@ -430,7 +430,7 @@ const NEW_ITEMS=[
 }
 ],
 "id": 112,
-"image": ""
+"image": "xbox.jpg"
 },
 {
 "game": "Xbox",
@@ -449,7 +449,7 @@ const NEW_ITEMS=[
 }
 ],
 "id": 113,
-"image": ""
+"image": "xbox.jpg"
 },
 {
 "game": "Xbox",
@@ -468,7 +468,7 @@ const NEW_ITEMS=[
 }
 ],
 "id": 114,
-"image": ""
+"image": "xbox.jpg"
 },
 {
 "game": "FC Mobile",
@@ -487,7 +487,7 @@ const NEW_ITEMS=[
 }
 ],
 "id": 115,
-"image": ""
+"image": "fcmobile.jpg"
 },
 {
 "game": "Mobile Legends",
@@ -536,7 +536,7 @@ const NEW_ITEMS=[
 }
 ],
 "id": 116,
-"image": ""
+"image": "mobilelegends.jpg"
 },
 {
 "game": "Nintendo",
@@ -609,7 +609,7 @@ const NEW_ITEMS=[
 }
 ],
 "id": 118,
-"image": ""
+"image": "razer.jpg"
 },
 {
 "game": "Fortnite",
@@ -633,7 +633,7 @@ const NEW_ITEMS=[
 }
 ],
 "id": 119,
-"image": ""
+"image": "fortnite.jpg"
 },
 {
 "game": "Apex Legends",
@@ -662,6 +662,6 @@ const NEW_ITEMS=[
 }
 ],
 "id": 120,
-"image": ""
+"image": "apex.jpg"
 }
 ];
