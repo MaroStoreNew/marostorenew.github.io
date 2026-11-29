@@ -101,3 +101,10 @@ footer:not(.sfoot){color:var(--muted);padding:24px 5%}
 .tlink{color:var(--red)!important}
 .pill{background:#fff0f0;border-color:#f3b4b5;color:var(--red)}
 .hero .herop{max-width:none;width:100%}
+
+.story{position:relative;margin:14px 0}
+.stp{display:flex;gap:14px;align-items:flex-start;position:relative;padding-bottom:18px}
+.stp:not(:last-child)::before{content:"";position:absolute;inset-inline-start:17px;top:36px;bottom:0;width:2px;background:var(--line)}
+.stp .num{flex:0 0 36px;height:36px;border-radius:50%;background:var(--red);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;z-index:1}
+.stp .body{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;flex:1}
+.stp .body p{margin:4px 0 6px;color:var(--muted);font-size:13.5px}

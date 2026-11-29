@@ -106,8 +106,7 @@ function addToCart(id){
  persistCart();updateBadge();toast('اتضاف للسلة ✓')}
 
 // ===== صفحة السلة =====
-function instaNumber(){return String(settings.instapay||'').trim()}
-function payView(){let a=instaNumber();$('instaBox').innerHTML=a?`الدفع عن طريق <b>انستا باي</b>: حوّل <b>${cartTotal()} ج.م</b> على <b dir="ltr">${esc(a)}</b>، وبعدين اكتب رقم العملية واضغط تأكيد.`:'لم يتم تحديد حساب انستا باي بعد.'}
+function payView(){$('instaBox').innerHTML='الدفع بيتم <b>عندما نتواصل معاك على الواتس</b>. اضغط تأكيد الطلب وهيتسجل عندنا، وهنكلمك لتأكيد التفاصيل وطريقة الدفع.'}
 function cartView(){
  if(!cart.length){$('cartItems').innerHTML='<p class="empty">السلة فاضية. <a class="tlink" href="index.html">تصفح المنتجات</a></p>';$('cartTotal').textContent='';return}
  $('cartItems').innerHTML=cart.map((c,i)=>`<div class="cartline"><div><bdi>${esc(c.name)}</bdi><br><small><bdi>${esc(c.variant)}</bdi> — <bdi>${c.price} ج.م</bdi> للقطعة</small></div><div class="qty"><button onclick="chgQty(${i},1)">+</button><b>${c.qty}</b><button onclick="chgQty(${i},-1)">−</button></div><b>${c.price*c.qty} ج.م</b><button class="secondary danger" onclick="removeCart(${i})">حذف</button></div>`).join('');
@@ -123,14 +122,10 @@ async function submitOrder(){
  if(!name){toast('يرجى كتابة الاسم');$('customerName').focus();return}
  if(!contact||!validPhone(contact)){toast('اكتب رقم واتساب صحيح');$('customerContact').focus();return}
  for(const c of cart){let v=cartVariant(c);if(!v){toast('المنتج '+c.name+' لم يعد متاحًا');return}if(c.qty>stockOf(v)){toast('المتاح من '+c.name+' ('+c.variant+') بس '+stockOf(v));return}}
- let order={id:'M-'+Date.now().toString().slice(-6),items:cart.map(c=>({...c})),total:cartTotal(),name,contact,email:session()?session().email:'',notes:$('notes').value.trim(),payment:'انستا باي',terms:true,status:'طلب جديد',stockApplied:false,ts:Date.now(),date:new Date().toLocaleString('ar-EG')};
+ let order={id:'M-'+Date.now().toString().slice(-6),items:cart.map(c=>({...c})),total:cartTotal(),name,contact,email:session()?session().email:'',notes:$('notes').value.trim(),payment:'عند التواصل على الواتس',terms:true,status:'طلب جديد',stockApplied:false,ts:Date.now(),date:new Date().toLocaleString('ar-EG')};
  if(!await dbSet('orders',order.id,order))return;orders.unshift(order);
- if(waNumber()){
-  let msg=`طلب جديد ${order.id}\nالاسم: ${name}\nواتساب: ${contact}\n`+order.items.map(i=>`• ${i.name} / ${i.variant} × ${i.qty}`).join('\n')+`\nالإجمالي المبدئي: ${order.total} ج.م\nالدفع: انستا باي`+(order.notes?`\nملاحظات: ${order.notes}`:'');
-  window.open('https://wa.me/'+waNumber()+'?text='+encodeURIComponent(msg),'_blank');
- }
  cart=[];persistCart();updateBadge();
- alert('تم تسجيل طلبك: '+order.id+'\nحالة الطلب: طلب جديد — بدون دفع.\nهنتواصل معاك على واتساب لتأكيد التفاصيل.');
+ alert('تم تسجيل طلبك: '+order.id+'\nحالة الطلب: طلب جديد.\nهنتواصل معاك على واتساب لتأكيد التفاصيل والدفع.');
  location.href='login.html'}
 
 // ===== صفحة تسجيل الدخول / الحساب =====
@@ -197,8 +192,8 @@ function adminInit(){
  headerView();
  if(!isAdmin()){$('adminDenied').style.display='block';$('adminArea').style.display='none';return}
  $('adminDenied').style.display='none';$('adminArea').style.display='block';
- renderAdminProducts();renderAdminOrders();$('setWa').value=settings.whatsapp||'';$('setInsta').value=settings.instapay||''}
-function showAdminTab(t){['productsTab','ordersTab','accountsTab','settingsTab'].forEach(x=>$(x).style.display=x===t?'block':'none');if(t==='accountsTab')renderAccounts()}
+ renderAdminProducts();renderAdminOrders();$('setWa').value=settings.whatsapp||''}
+function showAdminTab(t){['productsTab','ordersTab','accountsTab','storyTab','settingsTab'].forEach(x=>$(x).style.display=x===t?'block':'none');if(t==='accountsTab')renderAccounts();if(t==='storyTab')renderStory()}
 function renderAccounts(){
  $('adminAccounts').innerHTML='<div class="notice">الحسابات بتتخزن عند Firebase مش في المتصفح. شوفها وامسحها من <b>Firebase Console ← Authentication ← Users</b>. الطلبات هنا بتظهر لكل إيميل أكمل طلب.</div>'+[...new Set(orders.map(o=>o.email).filter(Boolean))].map(e=>{let mine=orders.filter(o=>o.email===e);return `<div class="box" style="margin:10px 0"><b><bdi>${esc(e)}</bdi></b> ${e===ADMIN_EMAIL?'<span class="pill">أدمن</span>':''}<p class="small" style="margin:0">عدد الطلبات: <b>${mine.length}</b> • الإجمالي: <b>${mine.reduce((n,o)=>n+o.total,0)} ج.م</b></p></div>`}).join('')}
 function renderStats(){
@@ -237,7 +232,7 @@ async function syncStock(o,st){
  for(const p of products)if(o.items.some(c=>String(c.key).split('|')[0]===String(p.id)))await saveProd(p)}
 async function updateStatus(id,st){let o=orders.find(x=>x.id===id);if(o){await syncStock(o,st);o.status=st;if(await dbSet('orders',o.id,o)){renderAdminProducts();toast('تم تحديث حالة الطلب')}}}
 async function deleteOrder(id){if(!confirm('حذف الطلب؟'))return;let o=orders.find(x=>x.id===id);if(o)await syncStock(o,'ملغي');orders=orders.filter(x=>x.id!==id);await dbDel('orders',id);renderAdminOrders()}
-async function saveSettings(){let w=$('setWa').value.replace(/[\s+\-]/g,'');if(w&&!/^\d{10,15}$/.test(w)){toast('رقم غير صحيح');return}settings.whatsapp=w;settings.instapay=$('setInsta').value.trim();if(await dbSet('settings','main',settings))toast('تم حفظ الإعدادات')}
+async function saveSettings(){let w=$('setWa').value.replace(/[\s+\-]/g,'');if(w&&!/^\d{10,15}$/.test(w)){toast('رقم غير صحيح');return}settings.whatsapp=w;if(await dbSet('settings','main',settings))toast('تم حفظ الإعدادات')}
 async function changePassword(){
  if(!isAdmin()||!auth.currentUser){toast('غير مصرّح');return}
  let o=$('pwOld').value,n=$('pwNew').value,n2=$('pwNew2').value;
@@ -263,3 +258,17 @@ document.addEventListener('DOMContentLoaded',async()=>{
  if(page==='login'){let m=qs('mode');if(m==='register')mode='register';authView();if(!FB_ON)verifyNotice('','⚠️ Firebase لسه مش متفعّل — حط إعداداتك في ملف firebase-config.js عشان التسجيل والدخول يشتغلوا.')}
  if(page==='admin')adminInit();
 });
+
+// ===== رحلة المستخدم (للإدارة فقط) =====
+function renderStory(){
+ let n=s=>orders.filter(o=>o.status===s).length,total=orders.length;
+ let steps=[
+  ['🌐','يدخل الموقع ويتصفح','يشوف الأقسام (شحن الألعاب / شراء الألعاب / حسابات) ويختار اللعبة من الفلاتر أو البحث.',''],
+  ['🛒','يختار الفئة ويضيفها للسلة','يختار الفئة المناسبة ويضغط "أضف للسلة" ويعدّل الكمية لو عايز.',''],
+  ['👤','يسجّل دخول أو ينشئ حساب','لازم حساب بإيميل متأكد قبل ما يكمّل الطلب.',''],
+  ['📝','يكتب بياناته','الاسم + رقم الواتساب + ملاحظات (زي ID اللاعب) ويوافق على الشروط.',''],
+  ['✅','يضغط "تأكيد الطلب"','الطلب بيتسجل في الموقع فورًا بحالة "طلب جديد" من غير ما يتنقل لواتساب.','إجمالي الطلبات: '+total],
+  ['💬','أنت تتواصل معاه على واتساب','من تاب "الطلبات" اضغط "تواصل واتساب" وتتفقوا على التفاصيل وطريقة الدفع.','طلبات جديدة منتظرة: '+n('طلب جديد')],
+  ['📦','تسلّمه الكارت وتقفل الطلب','بعد الدفع غيّر حالة الطلب لحد التسليم.','']
+ ];
+ $('storyBox').innerHTML=steps.map((s,i)=>`<div class="stp"><div class="num">${i+1}</div><div class="body"><b>${s[0]} ${s[1]}</b><p>${s[2]}</p>${s[3]?'<span class="pill">'+s[3]+'</span>':''}</div></div>`).join('')}
